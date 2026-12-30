@@ -40,8 +40,8 @@ def ask_chatgpt(prompt):
         "Content-Type": "application/json"
     }
     
-    # Tên model chuẩn xác của OpenAI: gpt-5-mini và gpt-4o-mini
-    openai_models = ["gpt-5-mini", "gpt-4o-mini"]
+    # Tên model chuẩn xác của OpenAI: gpt-5.4-mini và gpt-4-mini
+    openai_models = ["gpt-5.4-mini", "gpt-5-mini"]
     last_err = ""
     
     for model_name in openai_models:

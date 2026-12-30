@@ -30,7 +30,7 @@ bot = telebot.TeleBot(TELEGRAM_TOKEN)
 group_history = defaultdict(lambda: deque(maxlen=100))
 BOT_USERNAME = ""
 
-# ----------------- 1. BỘ NÃO CHATGPT (ƯU TIÊN SỐ 1: GPT-5O-MINI) -----------------
+# ----------------- 1. BỘ NÃO CHATGPT (GPT-5-MINI / GPT-4O-MINI) -----------------
 def ask_chatgpt(prompt):
     if not OPENAI_API_KEY:
         return None, "Chưa có OPENAI_API_KEY"
@@ -40,25 +40,34 @@ def ask_chatgpt(prompt):
         "Content-Type": "application/json"
     }
     
-    # Ưu tiên gpt-5o-mini, dự phòng gpt-4o-mini
-    openai_models = ["gpt-5o-mini", "gpt-4o-mini"]
+    # Tên model chuẩn xác của OpenAI: gpt-5-mini và gpt-4o-mini
+    openai_models = ["gpt-5-mini", "gpt-4o-mini"]
     last_err = ""
     
     for model_name in openai_models:
         payload = {
             "model": model_name,
             "messages": [
-                {"role": "system", "content": "Bạn là trợ lý thông minh, hỗ trợ nhiệt tình bằng tiếng Việt súc tích, thực tế, định dạng đẹp."},
+                {
+                    "role": "system", 
+                    "content": (
+                        f"Bạn là trợ lý AI cao cấp chạy trên nền tảng {model_name} của OpenAI. "
+                        "Hãy trả lời bằng tiếng Việt súc tích, thực tế, sâu sắc và luôn nhận thức rõ bạn là thế hệ AI mới nhất của OpenAI."
+                    )
+                },
                 {"role": "user", "content": prompt}
             ],
             "temperature": 0.7
         }
         try:
             res = requests.post(url, headers=headers, json=payload, timeout=30)
+            data = res.json()
             if res.status_code == 200:
-                return res.json()["choices"][0]["message"]["content"].strip(), None
+                answer = data["choices"][0]["message"]["content"].strip()
+                # Tự động đóng dấu xác nhận model đang chạy để bạn thấy rõ
+                return f"{answer}\n\n⚡ _[Phản hồi từ OpenAI: {model_name}]_", None
             else:
-                last_err = res.json().get("error", {}).get("message", res.text)
+                last_err = data.get("error", {}).get("message", res.text)
         except Exception as e:
             last_err = str(e)
             
